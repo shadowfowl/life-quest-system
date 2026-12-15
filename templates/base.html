@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LIFE QUEST — Control Panel{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body class="min-h-screen bg-base-300 text-base-content" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if user.is_authenticated %}
+  <div class="navbar bg-base-100 border-b border-base-200 px-4 lg:px-8">
+    <div class="flex-1 gap-3">
+      <a href="{% url 'core:dashboard' %}" class="text-lg font-bold tracking-wider text-primary">
+        LIFE QUEST
+      </a>
+      <span class="badge badge-outline badge-sm">v0.3 Core</span>
+      {% if lq_safe_mode %}
+      <span class="badge badge-warning badge-sm">Safe Mode</span>
+      {% endif %}
+    </div>
+    <div class="flex-none gap-1">
+      <ul class="menu menu-horizontal px-1 text-sm">
+        <li><a href="{% url 'core:dashboard' %}">Control Panel</a></li>
+        <li><a href="{% url 'campaigns:overview' %}">Runs</a></li>
+        <li><a href="{% url 'progression:overview' %}">Árvores & XP</a></li>
+        {% if lq_features.shadow_points %}
+        <li><a href="{% url 'economy:overview' %}">{{ currency_name }}</a></li>
+        {% endif %}
+        <li><a href="{% url 'integrations:hub' %}">Integrações</a></li>
+        <li><a href="/admin/">Admin</a></li>
+      </ul>
+      <form method="post" action="{% url 'core:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm">Sair</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <main class="max-w-7xl mx-auto p-4 lg:p-8">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

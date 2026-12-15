@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lifequest-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lifequest}
+      POSTGRES_USER: ${POSTGRES_USER:-lifequest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lifequest_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lifequest} -d ${POSTGRES_DB:-lifequest}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    profiles: ["mvp", "full"]
+
+  web:
+    build: .
+    container_name: lifequest-web
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: db
+    volumes:
+      - ./docs:/app/docs
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    profiles: ["mvp", "full"]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: lifequest-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    profiles: ["mvp", "full"]
+
+  redis:
+    image: valkey/valkey:8-alpine
+    container_name: lifequest-redis
+    restart: unless-stopped
+    profiles: ["full"]
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

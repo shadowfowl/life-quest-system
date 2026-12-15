@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ currency_name }} — LIFE QUEST{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold">{{ currency_name }} ({{ currency_symbol }})</h1>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <p class="text-xs uppercase tracking-widest opacity-60">Cofre Permanente · Não Expira</p>
+        <h2 class="text-3xl font-bold text-secondary">{{ wallets.permanent_vault_balance }} {{ currency_symbol }}</h2>
+        <p class="text-xs opacity-70">Para recompensas de longo prazo e grandes objetivos.</p>
+      </div>
+    </div>
+    <div class="card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <p class="text-xs uppercase tracking-widest opacity-60">Carteira do Ciclo Atual</p>
+        <h2 class="text-3xl font-bold text-accent">{{ wallets.cycle_wallet_balance }} {{ currency_symbol }}</h2>
+        <p class="text-xs opacity-70">Para recompensas de curto/médio prazo da run atual.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 border border-base-200 shadow">
+    <div class="card-body">
+      <h2 class="card-title text-lg">Ledger de {{ currency_name }}</h2>
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Carteira</th>
+              <th>Tipo</th>
+              <th>Motivo</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in transactions %}
+            <tr>
+              <td>{{ tx.created_at|date:"d/m/Y H:i" }}</td>
+              <td>{{ tx.wallet.name }}</td>
+              <td>{{ tx.get_tx_type_display }}</td>
+              <td>{{ tx.reason }}</td>
+              <td class="{% if tx.amount > 0 %}text-success{% else %}text-warning{% endif %} font-bold">
+                {% if tx.amount > 0 %}+{% endif %}{{ tx.amount }} {{ currency_symbol }}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="opacity-60">Nenhuma movimentação de {{ currency_name }} ainda.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Árvores & Progressão — LIFE QUEST{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-widest opacity-60">Permanent Progression</p>
+      <h1 class="text-2xl font-bold">Nível {{ summary.level }} · {{ summary.total_xp }} XP</h1>
+    </div>
+    <div class="w-48">
+      <div class="text-xs flex justify-between mb-1">
+        <span>Próximo nível</span>
+        <span>{{ summary.level_progress_pct }}%</span>
+      </div>
+      <progress class="progress progress-primary w-full" value="{{ summary.level_progress_pct }}" max="100"></progress>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for entry in summary.segment_totals %}
+    <div class="card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <div class="flex items-center justify-between">
+          <h2 class="card-title text-base">{{ entry.segment.name }}</h2>
+          <span class="badge badge-primary">LV. {{ entry.level }}</span>
+        </div>
+        <p class="text-xs opacity-70">{{ entry.segment.description }}</p>
+        <div class="mt-2">
+          <progress class="progress progress-accent w-full" value="{{ entry.progress_pct }}" max="100"></progress>
+          <p class="text-xs opacity-60 mt-1">{{ entry.xp }} XP acumulado</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card bg-base-100 border border-base-200 shadow">
+    <div class="card-body">
+      <h2 class="card-title text-lg">XP Ledger Imutável</h2>
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Origem</th>
+              <th>Segmento</th>
+              <th>Motivo</th>
+              <th>XP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in xp_ledger %}
+            <tr>
+              <td>{{ tx.created_at|date:"d/m/Y H:i" }}</td>
+              <td>{{ tx.get_source_type_display }}</td>
+              <td>{{ tx.segment.name|default:"—" }}</td>
+              <td>{{ tx.reason }}</td>
+              <td class="text-success font-bold">+{{ tx.amount }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="opacity-60">Nenhuma transação de XP registrada ainda.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

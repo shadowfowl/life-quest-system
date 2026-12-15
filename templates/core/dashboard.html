@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Control Panel — LIFE QUEST{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-widest opacity-60">Campanha Ativa</p>
+      <h1 class="text-3xl font-bold">{{ campaign.name }}</h1>
+    </div>
+    <div class="stats shadow bg-base-100 border border-base-200">
+      <div class="stat py-3 px-5">
+        <div class="stat-title text-xs">Nível Global</div>
+        <div class="stat-value text-primary text-2xl">LV. {{ progression.level }}</div>
+        <div class="stat-desc">{{ progression.total_xp }} XP permanente</div>
+      </div>
+      {% if lq_features.shadow_points %}
+      <div class="stat py-3 px-5">
+        <div class="stat-title text-xs">{{ currency_name }}</div>
+        <div class="stat-value text-secondary text-2xl">{{ wallets.total_shadow_points }} {{ currency_symbol }}</div>
+        <div class="stat-desc">Vault: {{ wallets.permanent_vault_balance }} · Cycle: {{ wallets.cycle_wallet_balance }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <div class="flex items-center justify-between">
+          <h2 class="card-title text-lg">
+            {% if active_daily %}{{ active_daily.title }}{% else %}Daily Board{% endif %}
+          </h2>
+          <span class="badge badge-primary badge-outline">Fase 2 · Core Ready</span>
+        </div>
+        {% if daily_occurrences %}
+        <div class="divide-y divide-base-200 mt-2">
+          {% for occ in daily_occurrences %}
+          <div class="py-3 flex items-center justify-between">
+            <div>
+              <p class="font-medium">{{ occ.quest.title }}</p>
+              <p class="text-xs opacity-60">
+                {{ occ.quest.get_slot_tier_display }} · +{{ occ.quest.xp_reward }} XP · +{{ occ.quest.shadow_points_reward }} {{ currency_symbol }}
+              </p>
+            </div>
+            <span class="badge badge-sm">{{ occ.get_status_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-6 rounded-lg bg-base-200/60 text-sm opacity-80 mt-2">
+          Nenhuma ocorrência agendada nesta Daily Run ainda. A interface completa de cadastro, etapas e cronômetro entra na <strong>Fase 3 (First Playable)</strong> — você já pode testar entidades pelo <a href="/admin/" class="link link-primary">Admin</a>.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <h2 class="card-title text-lg">XP Ledger Recente</h2>
+        {% if recent_xp %}
+        <ul class="space-y-2 mt-2 text-sm">
+          {% for tx in recent_xp %}
+          <li class="flex items-center justify-between p-2 rounded bg-base-200/60">
+            <span class="truncate pr-2">{{ tx.reason }}</span>
+            <span class="badge badge-success badge-sm">+{{ tx.amount }} XP</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-sm opacity-70 mt-2">Nenhum ganho de XP registrado ainda. Todo XP gravado aqui é imutável.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 border border-base-200 shadow">
+    <div class="card-body">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h2 class="card-title text-lg">Módulos do Sistema (Feature Flags)</h2>
+          <p class="text-xs opacity-60">Ative ou desative módulos conforme sua necessidade real de uso.</p>
+        </div>
+      </div>
+      {% include "core/partials/feature_flags.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

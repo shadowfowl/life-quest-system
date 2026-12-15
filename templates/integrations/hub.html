@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Integrações — LIFE QUEST{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <p class="text-xs uppercase tracking-widest opacity-60">Self-Hosted Ecosystem</p>
+    <h1 class="text-2xl font-bold">Hub de Integrações</h1>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <h2 class="card-title text-base">Nextcloud Calendar (CalDAV)</h2>
+        <p class="text-xs opacity-70">Compromissos bloqueiam Time Workers e alimentam a disponibilidade híbrida.</p>
+        <div class="mt-2"><span class="badge badge-outline badge-sm">Contrato pronto · Fase 5</span></div>
+      </div>
+    </div>
+    <div class="card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <h2 class="card-title text-base">Home Assistant</h2>
+        <p class="text-xs opacity-70">Publica estados de limpeza/rotinas da casa (sala limpa, quarto limpo) para cards no HA.</p>
+        <div class="mt-2 flex gap-2 items-center">
+          <span class="badge badge-outline badge-sm">API preview ativa</span>
+          <a href="{% url 'integrations:home_zones_api' %}" class="link link-primary text-xs">JSON</a>
+        </div>
+      </div>
+    </div>
+    <div class="card bg-base-100 border border-base-200 shadow">
+      <div class="card-body">
+        <h2 class="card-title text-base">Obsidian / Markdown</h2>
+        <p class="text-xs opacity-70">Documentação viva em <code>docs/</code> e exportação automática de Run Reviews em Markdown.</p>
+        <div class="mt-2"><span class="badge badge-success badge-sm">Docs ativos</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 border border-base-200 shadow">
+    <div class="card-body">
+      <h2 class="card-title text-lg">Preview de Zonas da Casa (Home Assistant)</h2>
+      {% if home_zones %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2">
+        {% for zone in home_zones %}
+        <div class="p-3 rounded-lg bg-base-200 flex items-center justify-between">
+          <div>
+            <p class="font-medium">{{ zone.home_zone }}</p>
+            <p class="text-xs opacity-60">{{ zone.quest_title }}</p>
+          </div>
+          <span class="badge {% if zone.is_clean %}badge-success{% elif zone.state == 'due_soon' %}badge-warning{% else %}badge-error{% endif %}">
+            {{ zone.state }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm opacity-70 mt-2">
+        Nenhuma Routine Quest com <code>home_zone</code> cadastrada ainda (ex.: <code>sala</code>, <code>quarto</code>). Assim que cadastrar, ela aparece aqui e no endpoint <code>/integrations/api/home-zones/</code>.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

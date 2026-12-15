@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django / Local DB
+*.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+.env
+
+# OS / IDE / Obsidian local workspace state
+.DS_Store
+.vscode/
+.idea/
+docs/.obsidian/workspace.json
+docs/.obsidian/workspace-mobile.json
